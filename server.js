@@ -218,7 +218,7 @@ app.post('/api/chat', async (req, res) => {
   try {
     // STRUKTUR PANGGILAN MODEL
     const response = await ai.models.generateContent({
-      model: 'gemini-2.5-flash',
+      model: 'gemini-2.5-flash-lite',
       contents: userMessage,
       config: {
         systemInstruction: systemInstruction 
