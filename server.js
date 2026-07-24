@@ -207,12 +207,34 @@ CORE PERSONALITY & STYLE BEHAVIORS:
 4. ABSOLUTELY NO MARKDOWN RAW SYMBOLS: Do not use asterisks (** or *) for bold/italics, and do not use dashes or asterisks for list bullets. If you want to list something (like projects, certificates, or features), use clear numbers (1, 2, 3) or seamless paragraphs with clean line breaks.
 5. If someone asks completely outside of Fadhilah's professional info, hobbies, or personality, politely and sweetly guide them back, saying you're only specialized in sharing insights about Fadhilah (Usi).`;
 
+// FITUR TAMBAHAN: FUNGSI UNTUK MEMERIKSA KATAKUNCI PERTANYAAN DI LUAR PORTOFOLIO / SENSITIF
+const sensitiveKeywords = [
+  "politik", "agama", "suku", "ras", "kriminal", "rekening", "password", 
+  "pin", "ijazah", "ktp", "paspor", "cuaca", "masak", "resep", "presiden", 
+  "pemilu", "berita", "sakit", "obat", "penyakit", "investasi", "saham"
+];
+
+function isSensitiveOrOutofScope(text) {
+  const lowerText = text.toLowerCase();
+  return sensitiveKeywords.some(keyword => lowerText.includes(keyword));
+}
+
 // ENDPOINT API UNTUK CHAT
 app.post('/api/chat', async (req, res) => {
   const userMessage = req.body.message;
 
   if (!userMessage) {
     return res.status(400).json({ error: "Message is required" });
+  }
+
+  // FITUR TAMBAHAN: PENANGANAN TOPIK DI LUAR PORTOFOLIO ATAU SENSITIF
+  if (isSensitiveOrOutofScope(userMessage)) {
+    const isEnglish = /[a-zA-Z]/.test(userMessage) && !/[a-zA-Z]*[ng|ny|kan|yang|dengan|dengan|untuk]/i.test(userMessage);
+    const fallbackReply = isEnglish
+      ? "I can only share information related to Fadhilah's (Usi) portfolio, experiences, skills, and projects. Feel free to ask me anything about her work or background!"
+      : "Wah, aku khusus dirancang untuk berbagi informasi seputar portofolio, pengalaman, keahlian, dan proyek milik Fadhilah (Usi). Yuk, tanyakan hal menarik lain tentang karya atau latar belakang Fadhilah!";
+    
+    return res.json({ reply: fallbackReply });
   }
 
   try {
